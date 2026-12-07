@@ -1,21 +1,61 @@
-# Trekkrutine for beregning av forskuddstrekk
+# Trekktabell
 
-Disse java-klassene beregner tabelltrekk for inntektsåret 2026.
+Tabelltrekk for alle år fra 2014, i én avhengighet: `no.topi.fiken.trekktabell:trekktabell`.
 
-Det er metoden `beregnTabelltrekk` i klassen `Trekkrutine` som skal kalles når tabelltrekket skal beregnes.
+Hvert år bruker Skatteetatens trekkrutine for det året, uendret, i sin egen pakke. Fiken kaller bare det felles
+API-et:
 
-Ønsker man hele tabellen kalles metoden `beregnHeleTabellen`. Denne returnerer et objekt med alle trekkgrunnlag/trekk, samt den overskytende prosenten som hører til den aktuelle tabellen.
+```java
+long trekk = Trekktabell.beregnTabelltrekk(2027, "8150", Tabelltype.LONN, Periode.PERIODE_1_MAANED, 50_000);
+Trekktabell.harTrekkrutine(2027);           // true
+Trekktabell.tabellFinnes(2025, "7100", LONN); // false, 71xx ble 80xx–94xx i 2025
+Trekktabell.tabeller(2024, PENSJON);        // pensjonstabeller finnes bare til og med 2024
+```
 
-### Årlige endringer
-Endringene i skattesatsene for 2026 er lagt inn i klassen `Konstanter`.
+- Ukjent år: `IllegalArgumentException`.
+- Tabellen finnes ikke for året, eller for perioden (sjøtabeller 2014–2016): `TabellFinnesIkkeException`. Meldingen kan
+  vises til brukeren.
+- Antall dager, 18–24 dager-regelen og negative beløp håndteres av den som kaller.
 
-Pakkenavnet er endret til 2026 i alle klassene.
+## Kildene
 
-ArtifactId i pom-filen er også endret fra 2025 til 2026.
+| År | Pakke | Kilde |
+|----|-------|-------|
+| 2014–2016 | `no.skatteetaten…trekkrutine2014til2016` | Fikens portering av Skatteetatens Cobol-rutine (tag `trekkrutine-2014-2016-0`) |
+| 2017 | `ske.fastsetting.skatt.trekktabell2017` | tag `v0-fiken.0` |
+| 2018 | `ske.fastsetting.skatt.trekktabell2018` | Skatteetaten-commit `20d480d` (release `trekktabell-2018-0`) |
+| 2019–2020 | `ske.fastsetting.skatt.trekkrutineÅÅÅÅ` | tag `trekkrutine-ÅÅÅÅ-N` |
+| 2021–2027 | `no.skatteetaten.fastsetting.formueinntekt.forskudd.trekkrutineÅÅÅÅ` | tag `trekkrutine-ÅÅÅÅ-N`, 2027 fra Skatteetaten-commit `f61c496` |
 
-### Fjerne bruk av overskytende prosent
-Trekkrutina har tidligere (før 2025) beregnet forskuddstrekket etter vanlige skatteregler opp til en viss grense. Etter denne grensen benyttet man en angitt prosent. For månedstabeller var denne grensen 99800.  
-Dette ga unøyaktig trekk over denne grensen. Vi fjerner nå bruken av overskytende prosent, og lar trekkrutinen beregne trekket på vanlig måte også over denne grensen.  
-For de som likevel av en eller annen grunn ønsker en overskytende prosent så har vi laget en metode som beregner en omtrentlig overskytende prosent for en tabell `finnOverskytendeProsentForTabell`.  
-Denne bør uansett ikke benyttes på beløp som tilsvarer en årsinntekt lavere enn det høyeste trinnet på trinnskatten, for 2026 1 467 200.
+Eneste endring i Skatteetatens kode: en ubrukt `javafx`-import i 2019 er fjernet, og likhetstestene for 2017–2019 heter
+`…LikhetsTest` så surefire finner dem. Referansefilene ligger i `src/test/resources/<år>/`.
 
+## Nytt år
+
+Skatteetaten publiserer trekkrutinen for neste år i desember, på master i
+[Skatteetaten/trekktabell](https://github.com/Skatteetaten/trekktabell). Den har samme pakke- og klassenavn som før,
+bare med nytt årstall.
+
+1. Kopier `src/main/java` og `src/test/java` fra Skatteetatens master inn her. Bare den nye pakken kommer til.
+2. Legg til året i `Trekktabell` (`RUTINER` og `SISTE_AAR`).
+3. Legg til fasit for året i `TrekktabellRegresjonTest`. Testen skriver den faktiske hashen når den feiler.
+4. Når Skatteetaten har lagt året inn i trekktabell.formueinntekt.skatt.skatteetaten.no, hent fasit derfra inn i
+   `src/test/resources/fasit/skatteetaten-api.csv` (`/api/trekktabell/beregn?tabell=&inntektstype=LONN&periode=&bruttoloenn=&iaar=`).
+5. Release med fiken-release og oppdater versjonen i fiken-web.
+
+Avsluttede år skal ikke endres. `TrekktabellRegresjonTest` feiler hvis ett eneste trekk endres for et år med fasit.
+
+## Testene
+
+- `TrekktabellRegresjonTest`: alle tabeller og perioder, grunnlag 0–300 000, hashet per år. Fasiten er laget fra de
+  publiserte enkeltårs-jarene.
+- `SkatteetatenFasitTest`: 1 624 trekk hentet fra Skatteetatens trekktabell-API 7.12.2026 (2018–2026).
+- `TrekktabellTest`: API-et, og tall verifisert mot Skatteetaten for 2014–2017, 2025 og 2026.
+- Skatteetatens egne tester per år, med likhetstester mot Skatteetatens referansetabeller for 2017–2023.
+
+Da biblioteket ble laget, ble 186 millioner trekk (alle tabeller, alle perioder, grunnlag 0–400 000 og noen store)
+sammenlignet med de publiserte enkeltårs-jarene, både direkte og gjennom `Trekktabell`. Alle var like.
+
+## Release
+
+`.fiken` har `release-style=lib`, så biblioteket releases med fiken-release og havner i flexus.
