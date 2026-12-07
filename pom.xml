@@ -1,21 +1,42 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-	  <groupId>no.topi.parent</groupId>
-	  <artifactId>topi-parent</artifactId>
-	  <version>40</version>
+    <groupId>no.topi.parent</groupId>
+    <artifactId>topi-parent</artifactId>
+    <version>49</version>
   </parent>
 
-  <groupId>no.skatteetaten.fastsetting.formueinntekt.forskudd.trekkrutine</groupId>
-  <artifactId>trekkrutine-2026</artifactId>
+  <groupId>no.topi.fiken.trekktabell</groupId>
+  <artifactId>trekktabell</artifactId>
   <packaging>jar</packaging>
-  <version>2-SNAPSHOT</version>
+  <version>1.0-SNAPSHOT</version>
+  <name>Trekktabell</name>
+  <description>Skatteetatens trekkrutiner for tabelltrekk, alle år fra 2014, bak ett felles API</description>
 
-  <properties>
-    <java.version>21</java.version>
-  </properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>5.12.2</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Skatteetatens egne tester per år er JUnit 4 -->
+    <dependency>
+      <groupId>org.junit.vintage</groupId>
+      <artifactId>junit-vintage-engine</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
@@ -24,19 +45,10 @@
     </dependency>
   </dependencies>
 
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.jacoco</groupId>
-        <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.11</version>
-      </plugin>
-    </plugins>
-  </build>
-
   <scm>
-	  <connection>scm:git:ssh://git@github.com/fiken/trekktabell.git</connection>
-	  <developerConnection>scm:git:ssh://git@github.com/fiken/trekktabell.git</developerConnection>
+    <connection>scm:git:https://github.com/fiken/trekktabell.git</connection>
+    <developerConnection>scm:git:https://github.com/fiken/trekktabell.git</developerConnection>
+    <url>https://github.com/fiken/trekktabell</url>
     <tag>HEAD</tag>
   </scm>
 </project>
